@@ -1,0 +1,130 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestão do Negócio{% endblock %}</title>
+    
+    {% bootstrap_css %}
+    <style>
+        /* Estilos Globais da Aplicação */
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #f4f7f6; display: flex; min-height: 100vh; overflow-y: hidden; /* Previne o scroll do body */ }
+        .sidebar { width: 250px; background-color: #0C1E45; color: #ffffff; padding: 20px; box-shadow: 2px 0 5px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .sidebar .logo { font-size: 1.5em; font-weight: bold; margin-bottom: 30px; color: #ffffff; text-align: center; }
+        .sidebar-nav { flex-grow: 1; } /* Empurra o logout para baixo */
+        .sidebar .nav-item { width: 100%; padding: 12px 15px; margin-bottom: 10px; border-radius: 5px; transition: background-color 0.3s ease; display: flex; align-items: center; color: #ffffff; text-decoration: none; border: none; text-align: left; background-color: transparent; }
+        .sidebar .nav-item:hover, .sidebar .nav-item.active { background-color: #1a3a60; color: #ffffff; text-decoration: none; }
+        .sidebar .nav-item i { margin-right: 10px; font-size: 1.1em; }
+        
+        /* Estilo do Botão Sair (Logout) */
+        .sidebar .logout-link { padding-top: 15px; margin-top: 20px; border-top: 1px solid #1a3a60; }
+        /* O botão Sair agora é um botão de formulário */
+        .sidebar .logout-link button.nav-item { 
+            background-color: #dc3545; 
+            cursor: pointer;
+        }
+        .sidebar .logout-link button.nav-item:hover { background-color: #c82333; }
+        
+        .content { flex-grow: 1; padding: 30px; overflow-y: auto; height: 100vh; } /* O scroll fica só no conteúdo */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; color: #333; }
+        
+        /* Estilos dos Cards (do Dashboard) */
+        .card-metric { background-color: #ffffff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .card-metric .icon { font-size: 2em; color: #0C1E45; }
+        .card-metric.green { border-left: 5px solid #28a745; }
+        .card-metric.red { border-left: 5px solid #dc3545; }
+        .card-metric.blue { border-left: 5px solid #007bff; }
+        .card-metric .value { font-size: 1.8em; font-weight: bold; color: #333; }
+        .card-metric .label { font-size: 0.9em; color: #666; margin-bottom: 5px; }
+        .card-metric .growth { font-size: 0.8em; color: #28a745; }
+        
+        /* Estilos dos Gráficos (do Dashboard) */
+        .chart-container { background-color: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; height: 280px; display: flex; flex-direction: column; }
+        .chart-container canvas { flex-grow: 1; position: relative; height: 100%; width: 100%; }
+        
+        /* Estilos das Listas (do Estoque/Vendas/Funcionários) */
+        .table-list { background-color: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .table-list th { background-color: #f8f9fa; color: #495057; }
+        .action-buttons a, .action-buttons button { margin-right: 5px; }
+        .table-danger { background-color: #f8d7da !important; color: #721c24; }
+        .icon-success { color: #28a745; }
+        .icon-danger { color: #dc3545; }
+        
+        /* Estilos dos Formulários (do Estoque/Vendas) */
+        .card-form { background-color: #ffffff; border-radius: 8px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        /* Bloco de CSS extra (se um "filho" precisar) */
+        {% block extra_css %}{% endblock %}
+    </style>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-nav">
+            <div class="logo">Gestão do Negócio</div>
+            
+            {# CORRIGIDO: Usa o nome de rota simplificado para resolver o NoReverseMatch #}
+            <a href="{% url 'dashboard_home' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_home' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            
+            {% if user.is_superuser %}
+            <a href="{% url 'clientes:lista_clientes' %}" class="nav-item {% if request.resolver_match.app_name == 'clientes' %}active{% endif %}">
+                <i class="fas fa-users-cog"></i> Clientes
+            </a>
+            {% endif %}
+            
+            {% if perms.estoque.view_produto %}
+            <a href="{% url 'estoque:lista_produtos' %}" class="nav-item {% if request.resolver_match.app_name == 'estoque' and request.resolver_match.url_name != 'lista_movimentos' and request.resolver_match.url_name != 'ajustar_estoque' %}active{% endif %}">
+                <i class="fas fa-warehouse"></i> Estoque
+            </a>
+            {% endif %}
+            
+            {% if user.is_superuser %}
+            <a href="{% url 'estoque:lista_movimentos' %}" class="nav-item {% if request.resolver_match.url_name == 'lista_movimentos' or request.resolver_match.url_name == 'ajustar_estoque' %}active{% endif %}">
+                <i class="fas fa-clipboard-list"></i> Auditoria Estoque
+            </a>
+            {% endif %}
+            
+            {% if perms.vendas.view_venda %}
+            <a href="{% url 'vendas:lista_vendas' %}" class="nav-item {% if request.resolver_match.app_name == 'vendas' %}active{% endif %}">
+                <i class="fas fa-shopping-cart"></i> Vendas
+            </a>
+            {% endif %}
+            
+            {% if user.is_superuser %}
+            <a href="{% url 'relatorios:fluxo_caixa' %}" class="nav-item {% if request.resolver_match.view_name == 'relatorios:fluxo_caixa' or request.resolver_match.app_name == 'relatorios' and request.resolver_match.url_name != 'dashboard' %}active{% endif %}">
+                <i class="fas fa-money-check-alt"></i> Financeiro
+            </a>
+            {% endif %}
+            
+            {% if user.is_superuser %}
+            <a href="{% url 'funcionarios:lista_funcionarios' %}" class="nav-item {% if request.resolver_match.app_name == 'funcionarios' %}active{% endif %}">
+                <i class="fas fa-users"></i> Funcionários
+            </a>
+            {% endif %}
+        </div>
+        
+        <div class="logout-link">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i> Sair (Logout)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="content">
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    {% bootstrap_javascript %}
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

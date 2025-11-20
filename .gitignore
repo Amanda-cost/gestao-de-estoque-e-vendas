@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+
+# Ambiente Virtual
+venv/
+.venv/
+env/
+*.sqlite3
+
+# Dados Sensíveis do Django
+project_manager/local_settings.py  # Arquivo de configurações locais
+.env
+
+# MacOS / Windows / VS Code
+.DS_Store
+Thumbs.db
+.vscode/

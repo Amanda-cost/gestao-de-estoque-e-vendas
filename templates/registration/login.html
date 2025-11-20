@@ -1,0 +1,133 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Gestão do Negócio</title>
+    
+    {% bootstrap_css %}
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #1A2C49; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .login-art-panel { 
+            display: none; 
+        } 
+        .login-form-panel {
+             padding: 0;
+             background-color: transparent;
+        }
+        
+        /* 1. Cartão mais LARGO para acomodar a logo */
+        .login-form-container {
+            width: 100%;
+            max-width: 480px; /* Aumentado para 480px */
+            padding: 25px; /* Mantém o padding compacto */
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        /* 2. Logo GRANDE */
+        .logo-container img {
+            max-width: 350px; /* Aumentado de 300px para 350px */
+            height: auto;
+        }
+        
+        .form-group {
+            position: relative; 
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-control {
+            border-radius: 25px; 
+            padding-left: 45px; 
+            height: 50px;
+            border: 1px solid #ddd;
+        }
+        
+        .form-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+        }
+        
+        .btn-login {
+            width: 100%;
+            border-radius: 25px;
+            height: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            background-color: #1A2C49;
+            border: none;
+            color: white;
+        }
+        .btn-login:hover {
+            background-color: #2c4a75;
+            color: white;
+        }
+        
+        .error-message {
+            color: #dc3545; 
+            font-size: 0.9em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+    </style>
+</head>
+<body>
+            
+    <div class="login-form-container">
+        
+        <div class="logo-container">
+            <img src="{% static 'images/logo.png' %}" 
+                 onerror="this.src='https://placehold.co/350x120/ffffff/0C1E45?text=Gest%C3%A3o+do+Neg%C3%B3cio&font=lato'" 
+                 alt="Logo Gestão do Negócio">
+        </div>
+        
+        <form method="post">
+            {% csrf_token %} {% if form.errors %}
+                <p class="error-message">Seu nome de usuário ou senha estão incorretos. Tente novamente.</p>
+            {% endif %}
+
+            <div class="form-group">
+                <i class="fas fa-user form-icon"></i>
+                <input type="text" name="username" class="form-control" placeholder="Nome de usuário" required>
+            </div>
+            
+            <div class="form-group">
+                <i class="fas fa-lock form-icon"></i>
+                <input type="password" name="password" class="form-control" placeholder="Senha" required>
+            </div>
+            
+            {% bootstrap_button button_type="submit" content="Entrar (Login)" button_class="btn-login" %}
+        </form>
+        
+    </div>
+
+    {% bootstrap_javascript %}
+</body>
+</html>

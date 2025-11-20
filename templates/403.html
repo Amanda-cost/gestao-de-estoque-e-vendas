@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Acesso Negado (Erro 403){% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>❌ Acesso Negado (403)</h2>
+    </div>
+
+    <div class="card-form" style="text-align: center; padding: 50px;">
+        <i class="fas fa-exclamation-circle" style="font-size: 4em; color: #dc3545; margin-bottom: 20px;"></i>
+        
+        <h3 class="mb-4">Desculpe, você não tem permissão para realizar esta ação.</h3>
+        
+        <p class="lead">
+            Isso pode ocorrer porque:
+        </p>
+        <ul style="list-style-type: none; padding: 0; max-width: 400px; margin: 0 auto 30px;">
+            <li><i class="fas fa-lock me-2 text-primary"></i> Sua conta não possui o nível de permissão necessário.</li>
+            <li><i class="fas fa-user-lock me-2 text-primary"></i> Você está tentando editar a venda de outro colega.</li>
+            <li><i class="fas fa-shield-alt me-2 text-primary"></i> A ação está reservada apenas para Administradores.</li>
+        </ul>
+        
+        <a href="{% url 'relatorios:dashboard' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-chart-line"></i> Ir para o Dashboard
+        </a>
+    </div>
+
+    {% endblock %}

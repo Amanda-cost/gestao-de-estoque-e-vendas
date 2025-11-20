@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Lista de Funcionários{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Gestão de Funcionários</h2>
+        <a href="{% url 'admin:auth_user_add' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-user-plus"></i> Adicionar Novo Usuário (Admin)
+        </a>
+    </div>
+
+    <div class="alert alert-info" role="alert">
+        <strong>Nota:</strong> Para editar permissões ou adicionar novos usuários, utilize o botão "Adicionar Novo Usuário (Admin)" acima, que leva ao painel de gestão nativo.
+    </div>
+
+    <div class="table-list">
+        {% if funcionarios %}
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Nome de Usuário</th>
+                    <th>E-mail</th>
+                    <th>Membro da Equipe?</th>
+                    <th>Superusuário?</th>
+                    <th>Grupos</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for funcionario in funcionarios %}
+                <tr>
+                    <td>{{ funcionario.username }}</td>
+                    <td>{{ funcionario.email|default:"N/A" }}</td>
+                    <td>
+                        {% if funcionario.is_staff %}
+                            <i class="fas fa-check-circle icon-success"></i> Sim
+                        {% else %}
+                            <i class="fas fa-times-circle icon-danger"></i> Não
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if funcionario.is_superuser %}
+                            <i class="fas fa-crown icon-success"></i> Sim
+                        {% else %}
+                            <i class="fas fa-user icon-success"></i> Não
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% for grupo in funcionario.groups.all %}
+                            <span class="badge bg-secondary me-1">{{ grupo.name }}</span>
+                        {% empty %}
+                            Nenhum
+                        {% endfor %}
+                    </td>
+                    <td class="action-buttons">
+                        <a href="{% url 'admin:auth_user_change' funcionario.pk %}" class="btn btn-warning btn-sm" title="Editar Permissões (Admin)">
+                            <i class="fas fa-lock"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="alert alert-warning" role="alert">
+            Nenhum funcionário cadastrado no sistema.
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

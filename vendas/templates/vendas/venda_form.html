@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Registrar Nova Venda (Passo 1){% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Registrar Nova Venda (Passo 1)</h2>
+        <a href="{% url 'vendas:lista_vendas' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para Lista
+        </a>
+    </div>
+
+    <div class="card-form">
+        <p>Insira os dados iniciais da Venda. Os produtos serão adicionados no próximo passo.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Salvar e Adicionar Itens
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

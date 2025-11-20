@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Estoque | Lista de Produtos{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Estoque | Lista de Produtos</h2>
+        <a href="{% url 'estoque:adicionar_produto' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Adicionar Novo Produto
+        </a>
+    </div>
+
+    <div class="card-form mb-4 p-3">
+        <form method="get" id="filtro-estoque-form" class="d-flex" style="align-items: flex-start;"> 
+            
+            {# CAMPO DE PESQUISA (Identificador 'id_search' adicionado) #}
+            <div style="flex-grow: 1; margin-right: 15px;">
+                {% bootstrap_field filter.form.search show_label=False field_class='mb-0' id='id_search' %} 
+            </div>
+            
+            {# BOTÕES (Ocultados/Ajustados) #}
+            <div style="padding-top: 1px;">
+                <button type="submit" class="btn btn-info me-2" style="height: 38px; display: none;" id="btn-buscar">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+                <a href="{% url 'estoque:lista_produtos' %}" class="btn btn-secondary" style="height: 38px;">Limpar</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="table-list">
+        {% if produtos %}
+            <table class="table table-hover" id="produto-tabela">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>SKU</th>
+                        <th>Categoria</th>
+                        <th>Qtd. Atual</th>
+                        <th>Custo</th>
+                        <th>Preço Venda</th>
+                        <th>Alerta</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produto in produtos %}
+                        <tr {% if produto.alerta_estoque %}class="table-danger"{% endif %}>
+                            <td>{{ produto.nome }}</td>
+                            <td>{{ produto.sku }}</td>
+                            <td>{{ produto.categoria }}</td>
+                            <td {% if produto.alerta_estoque %}class="table-danger"{% endif %}>
+                                {{ produto.quantidade }}
+                            </td>
+                            <td>R$ {{ produto.preco_custo|floatformat:2 }}</td>
+                            <td>R$ {{ produto.preco_venda|floatformat:2 }}</td>
+                            <td>
+                                {% if produto.alerta_estoque %}
+                                    <i class="fas fa-exclamation-triangle icon-danger" title="Abaixo do estoque mínimo"></i>
+                                {% else %}
+                                    <i class="fas fa-check-circle icon-success" title="Estoque OK!"></i>
+                                {% endif %}
+                            </td>
+                            <td class="action-buttons">
+                                <a href="{% url 'estoque:editar_produto' produto.pk %}" class="btn btn-warning btn-sm" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="#" class="btn btn-danger btn-sm" title="Excluir" data-bs-toggle="modal" data-bs-target="#deleteModal{{ produto.pk }}">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {# Modal de Confirmação de Exclusão #}
+                        <div class="modal fade" id="deleteModal{{ produto.pk }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ produto.pk }}" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="deleteModalLabel{{ produto.pk }}">Confirmar Exclusão</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        Tem certeza de que deseja excluir o produto **{{ produto.nome }}**? Esta ação é irreversível.
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                        <form method="post" action="#"> 
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Excluir</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info">Nenhum produto cadastrado com os filtros atuais.</div>
+        {% endif %}
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Paginação">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Anterior</span>
+                </li>
+            {% endif %}
+
+            <li class="page-item active" aria-current="page">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Próxima</span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('id_search');
+        const form = document.getElementById('filtro-estoque-form');
+        let timeout = null;
+
+        // Adiciona um listener para cada tecla digitada
+        searchInput.addEventListener('keyup', function() {
+            // Limpa o timeout anterior para evitar submissões rápidas
+            clearTimeout(timeout); 
+            
+            // Define um novo timeout de 500ms
+            timeout = setTimeout(function() {
+                // Submete o formulário automaticamente
+                form.submit();
+            }, 500); 
+        });
+
+        // Opcional: Submete o formulário se o campo de entrada perder o foco (blur)
+        searchInput.addEventListener('blur', function() {
+            clearTimeout(timeout); 
+            form.submit();
+        });
+        
+        // Remove a mensagem de erro que aparece na barra de pesquisa.
+        const searchField = document.querySelector('.form-group .form-control');
+        if (searchField) {
+            searchField.classList.remove('is-valid');
+        }
+
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% load crispy_forms_tags %} {% block title %}Estoque | Registrar Ajuste{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Estoque | Registrar Ajuste Manual</h2>
+    </div>
+
+    <div class="card-form">
+        <form method="post">
+            {% csrf_token %}
+
+            {# USA CRISPY: Renderiza o formulário de movimento #}
+            {{ form|crispy }}
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="{% url 'estoque:lista_movimentos' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Salvar Ajuste
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

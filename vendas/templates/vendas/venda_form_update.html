@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Editar Venda #{{ object.id }}{% endblock %}
+
+{% block content %}
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="header">
+            <h2>Editar Venda #{{ object.id }}</h2>
+            <a href="{% url 'vendas:lista_vendas' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Voltar para Lista
+            </a>
+        </div>
+
+        <div class="card-form mb-4">
+            <h5>Dados da Venda</h5>
+            {% bootstrap_form form %}
+        </div>
+
+        <div class="card-form">
+            <h5>Itens da Venda</h5>
+            <p>Adicione os produtos e quantidades abaixo. **Lembre-se: O preço é o de venda do produto no momento da adição.**</p>
+            
+            {{ item_formset.management_form }}
+            <table class="table formset-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Produto</th>
+                        <th style="width: 30%;">Quantidade</th>
+                        <th style="width: 20%;">Deletar?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for form_item in item_formset %}
+                        <tr class="item-form">
+                            <td>{% bootstrap_field form_item.produto show_label=False %}</td>
+                            <td>{% bootstrap_field form_item.quantidade show_label=False %}</td>
+                            <td>
+                                {% if form_item.instance.pk %}
+                                    {% bootstrap_field form_item.DELETE show_label=False %}
+                                {% endif %}
+                                {% for field in form_item.hidden_fields %}
+                                    {{ field }}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            {% if item_formset.non_form_errors %}
+                <div class="alert alert-danger mt-3">
+                    <strong>Erro no Formulário de Itens:</strong>
+                    {{ item_formset.non_form_errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i> Salvar Venda Completa
+            </button>
+        </div>
+    </form>
+{% endblock %}

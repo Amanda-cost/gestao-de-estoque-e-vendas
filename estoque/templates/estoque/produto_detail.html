@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Detalhes do Produto - {{ produto.nome }}{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Detalhes do Produto</h2>
+        <a href="{% url 'estoque:lista_produtos' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para Lista
+        </a>
+    </div>
+
+    <div class="card-details card-form"> <h3>{{ produto.nome }}</h3>
+        
+        <div class="detail-row">
+            <span class="label">SKU (Referência):</span>
+            <span class="value">{{ produto.sku }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Categoria:</span>
+            <span class="value">{{ produto.get_categoria_display }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Quantidade Atual em Estoque:</span>
+            <span class="value">{{ produto.quantidade }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Estoque Mínimo (Nível de Alerta):</span>
+            <span class="value">{{ produto.estoque_minimo }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Status do Estoque:</span>
+            {% if produto.alerta_estoque %}
+                <span class="value badge bg-danger p-2">ABAIXO DO MÍNIMO</span>
+            {% else %}
+                <span class="value badge bg-success p-2">OK</span>
+            {% endif %}
+        </div>
+
+        <div class="detail-row">
+            <span class="label">Preço de Custo (Compra):</span>
+            <span class="value">R$ {{ produto.preco_custo|floatformat:2 }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Preço de Venda:</span>
+            <span class="value">R$ {{ produto.preco_venda|floatformat:2 }}</span>
+        </div>
+        
+        <div class="detail-row">
+            <span class="label">Lucro Unitário Estimado:</span>
+            <span class="value">R$ {{ produto.calcular_lucro_unitario|floatformat:2 }}</span>
+        </div>
+        
+    </div>
+{% endblock %}

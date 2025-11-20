@@ -1,0 +1,6 @@
+# Requisitos do Projeto
+Django~=5.0
+psycopg2-binary
+django-bootstrap5
+# Biblioteca para visualização de dados (frontend, mas bom listar aqui)
+# Chart.js

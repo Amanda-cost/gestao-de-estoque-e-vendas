@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Fluxo de Caixa{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Financeiro | Fluxo de Caixa</h2>
+        <a href="{% url 'relatorios:lista_contas' %}" class="btn btn-warning btn-lg">
+            <i class="fas fa-list-alt"></i> Gerenciar Contas
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card-metric green">
+                <div>
+                    <div class="label">Total de Entradas (Vendas + Contas Recebidas)</div>
+                    <div class="value">R$ {{ total_entradas|floatformat:2 }}</div>
+                </div>
+                <i class="fas fa-arrow-up icon"></i>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card-metric red">
+                <div>
+                    <div class="label">Total de Saídas (Contas Pagas)</div>
+                    <div class="value">R$ {{ total_saidas|floatformat:2 }}</div>
+                </div>
+                <i class="fas fa-arrow-down icon"></i>
+            </div>
+        </div>
+    </div>
+    
+    <hr>
+    
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="chart-container" style="height: 350px;">
+                <h5>Distribuição de Gastos (Contas Pagas)</h5>
+                <canvas id="gastosCategoriaChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <h3>Próximos Vencimentos (Contas Pendentes)</h3>
+            
+            {% if contas_pendentes %}
+            <div class="table-list">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Vencimento</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for conta in contas_pendentes %}
+                        <tr class="{% if conta.tipo == 'SAIDA' %}table-danger{% else %}table-success{% endif %}">
+                            <td><span class="badge bg-{% if conta.tipo == 'SAIDA' %}danger{% else %}success{% endif %}">{{ conta.get_tipo_display }}</span></td>
+                            <td>{{ conta.descricao }}</td>
+                            <td>R$ {{ conta.valor|floatformat:2 }}</td>
+                            <td>{{ conta.data_vencimento|date:"d/m/Y" }}</td>
+                            <td>
+                                <a href="{% url 'relatorios:editar_conta' conta.pk %}" class="btn btn-sm btn-info" title="Editar/Mudar Status">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-success" role="alert">
+                🎉 Nenhuma conta pendente registrada no momento!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Ler os dados JSON enviados pela view
+        const categoriasGastos = {{ categorias_gastos|safe }};
+        const valoresGastos = {{ valores_gastos|safe }};
+
+        // Cores personalizadas
+        const primaryColor = '#0C1E45';
+
+        // --- Gráfico de Pizza: Distribuição de Gastos ---
+        if (document.getElementById('gastosCategoriaChart') && categoriasGastos.length > 0) {
+            new Chart(document.getElementById('gastosCategoriaChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: categoriasGastos,
+                    datasets: [{
+                        data: valoresGastos,
+                        // Paleta de cores para despesas
+                        backgroundColor: [
+                            '#dc3545', // Red (Principal)
+                            '#ffc107', // Yellow
+                            '#007bff', // Blue
+                            '#6c757d', // Grey
+                            '#17a2b8', // Cyan
+                            '#28a745', // Green
+                        ],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom', // Legenda em baixo
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

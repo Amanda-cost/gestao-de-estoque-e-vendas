@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% load crispy_forms_tags %} {% block title %}{% if object %}Editar Produto{% else %}Adicionar Novo Produto{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>{% if object %}Editar Produto{% else %}Adicionar Novo Produto{% endif %}</h2>
+        <a href="{% url 'estoque:lista_produtos' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para Lista
+        </a>
+    </div>
+
+    <div class="card-form">
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if object %}
+                {# Tela de EDIÇÃO: Mostra Qtd. Atual como LEITURA e os outros campos para edição #}
+                <div class="alert alert-info">
+                    <strong>Quantidade Atual:</strong> {{ object.quantidade }} unidades.
+                    Para ajustar o estoque, use o menu "Auditoria Estoque".
+                </div>
+                
+                {# USA CRISPY: Renderiza os campos definidos na View (sem a Qtd. Atual) #}
+                {{ form|crispy }} 
+
+            {% else %}
+                {# Tela de CRIAÇÃO: Renderiza o formulário completo via Crispy #}
+                {{ form|crispy }} 
+            {% endif %}
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Salvar Produto
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

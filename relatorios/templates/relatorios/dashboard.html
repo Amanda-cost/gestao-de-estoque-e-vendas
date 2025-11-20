@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+{% load static %}
+
+{% block title %}Dashboard de Performance{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Dashboard de Performance</h2>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card-metric green">
+                <div>
+                    <div class="label">Lucro (Últimos 30 dias)</div>
+                    <div class="value">R$ {{ lucro_30_dias|floatformat:2 }}</div>
+                    <div class="growth">Baseado nas vendas recentes.</div>
+                </div>
+                <i class="fas fa-sack-dollar icon"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-metric red">
+                <div>
+                    <div class="label">Alertas de Estoque Mínimo</div>
+                    <div class="value">{{ alertas_estoque }} Itens</div>
+                    <div class="growth text-danger">
+                        {% if alertas_estoque > 0 %}
+                            Ação urgente necessária para reposição.
+                        {% else %}
+                            Estoque saudável.
+                        {% endif %}
+                    </div>
+                </div>
+                <i class="fas fa-exclamation-triangle icon"></i>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-metric blue">
+                <div>
+                    <div class="label">Receita (Últimos 6m)</div>
+                    <div class="value">R$ {{ receita_seis_meses|floatformat:2 }}</div>
+                    <div class="growth text-muted">Inclui Vendas e Recebimentos.</div>
+                </div>
+                <i class="fas fa-money-bill-wave icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <h5>Comparativo Mensal: Recebimentos vs. Gastos</h5>
+                <canvas id="recebimentosGastosChart"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <h5>Distribuição de Vendas por Categoria</h5>
+                <canvas id="vendasCategoriaChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="chart-container">
+                <h5>Evolução do Valor Total do Estoque (Simulado)</h5>
+                <canvas id="evolucaoEstoqueChart"></canvas>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Ler os dados JSON enviados pelo 'relatorios/views.py'
+        const meses = {{ meses|safe }};
+        const recebimentos = {{ recebimentos|safe }};
+        const gastos = {{ gastos|safe }};
+        const categorias = {{ categorias|safe }};
+        const quantidades = {{ quantidades|safe }};
+        const valorEstoqueMensal = {{ valor_estoque_mensal|safe }};
+
+        // Cores personalizadas
+        const primaryColor = '#0C1E45';
+        const accentColor2 = '#28a745';
+        const accentColor3 = '#dc3545';
+        const accentColorAmber = '#FFC107';
+
+        // --- Gráfico de Barras: Comparativo Mensal ---
+        if (document.getElementById('recebimentosGastosChart')) {
+            new Chart(document.getElementById('recebimentosGastosChart'), {
+                type: 'bar',
+                data: {
+                    labels: meses,
+                    datasets: [
+                        {
+                            label: 'Recebimentos',
+                            data: recebimentos,
+                            backgroundColor: accentColor2,
+                        },
+                        {
+                            label: 'Gastos',
+                            data: gastos,
+                            backgroundColor: accentColor3,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Permite que o CSS controle a altura
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // --- Gráfico de Pizza: Distribuição por Categoria ---
+        if (document.getElementById('vendasCategoriaChart') && categorias.length > 0) {
+            new Chart(document.getElementById('vendasCategoriaChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: categorias,
+                    datasets: [{
+                        data: quantidades,
+                        backgroundColor: [primaryColor, accentColorAmber, accentColor2, '#6c757d'],
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom', // Legenda em baixo
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Gráfico de Linha: Evolução do Estoque (Simulado) ---
+        if (document.getElementById('evolucaoEstoqueChart')) {
+            new Chart(document.getElementById('evolucaoEstoqueChart'), {
+                type: 'line',
+                data: {
+                    labels: meses, // Reutiliza os 6 meses
+                    datasets: [{
+                        label: 'Valor Total do Estoque',
+                        data: valorEstoqueMensal,
+                        borderColor: primaryColor,
+                        backgroundColor: 'rgba(12, 30, 69, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: false } }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

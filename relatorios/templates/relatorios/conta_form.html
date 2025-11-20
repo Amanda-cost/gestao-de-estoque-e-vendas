@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}{% if object %}Editar Conta{% else %}Adicionar Nova Conta{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>{% if object %}Editar Conta Financeira #{{ object.pk }}{% else %}Adicionar Nova Conta{% endif %}</h2>
+        <a href="{% url 'relatorios:lista_contas' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar para Lista
+        </a>
+    </div>
+
+    <div class="card-form">
+        <form method="post">
+            {% csrf_token %}
+            {% bootstrap_form form %}
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-save"></i> Salvar Conta
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Deletar Produto{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Deletar Produto</h2>
+    </div>
+
+    <div class="card-form">
+        <form method="post">
+            {% csrf_token %}
+            <p>Você tem certeza que deseja deletar o produto <strong>"{{ object.nome }}"</strong>?</p>
+            <p>Esta ação não pode ser desfeita.</p>
+            
+            <div class="d-flex justify-content-end mt-4">
+                <a href="{% url 'estoque:lista_produtos' %}" class="btn btn-secondary btn-lg me-2">
+                    <i class="fas fa-times"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="fas fa-trash-alt"></i> Sim, Deletar
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

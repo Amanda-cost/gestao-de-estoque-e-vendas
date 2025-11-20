@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Estoque | Auditoria de Movimentos{% endblock %}
+
+{% block content %}
+    <div class="header">
+        <h2>Estoque | Auditoria de Movimentos</h2>
+        <a href="{% url 'estoque:ajustar_estoque' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Registrar Ajuste Manual
+        </a>
+    </div>
+
+    <div class="card-form mb-4">
+        <h5><i class="fas fa-filter"></i> Filtrar Movimentos</h5>
+        <form method="get">
+            {% bootstrap_form filter.form layout='inline' %}
+            <button type="submit" class="btn btn-info mt-3"><i class="fas fa-search"></i> Buscar</button>
+            <a href="{% url 'estoque:lista_movimentos' %}" class="btn btn-secondary mt-3">Limpar Filtros</a>
+        </form>
+    </div>
+
+    <div class="table-list">
+        {% if movimentos %}
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Data/Hora</th>
+                        <th>Produto</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                        <th>Responsável</th>
+                        <th>Descrição</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movimento in movimentos %}
+                        <tr>
+                            <td>{{ movimento.pk }}</td>
+                            <td>{{ movimento.data_movimento|date:"d/m/Y H:i" }}</td>
+                            <td>{{ movimento.produto.nome }}</td>
+                            
+                            {% if movimento.tipo == 'ENTRADA' %}
+                                <td class="text-success fw-bold"><i class="fas fa-arrow-up"></i> {{ movimento.get_tipo_display }}</td>
+                                <td class="text-success fw-bold">+ {{ movimento.quantidade }}</td>
+                            {% else %}
+                                <td class="text-danger fw-bold"><i class="fas fa-arrow-down"></i> {{ movimento.get_tipo_display }}</td>
+                                <td class="text-danger fw-bold">- {{ movimento.quantidade }}</td>
+                            {% endif %}
+                            
+                            <td>{{ movimento.funcionario.username }}</td>
+                            <td>{{ movimento.descricao|default:"-" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="alert alert-info">Nenhum movimento registrado com os filtros atuais.</div>
+        {% endif %}
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Paginação">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Anterior</span>
+                </li>
+            {% endif %}
+
+            <li class="page-item active" aria-current="page">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+                </li>
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">Próxima</span>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% endblock %}
