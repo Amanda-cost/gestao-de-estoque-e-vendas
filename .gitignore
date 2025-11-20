@@ -1,18 +1,28 @@
-# Python
-__pycache__/
-*.pyc
-
-# Ambiente Virtual
+# Arquivos de Ambiente Virtual e Cache
+# Evita o envio da pasta venv e seus conteúdos.
 venv/
 .venv/
 env/
+__pycache__/
+*.pyc
+
+# Arquivos de Banco de Dados e Dados Sensíveis
+# CRÍTICO: Garante que o banco de dados e as chaves de configuração não subam.
+db.sqlite3
 *.sqlite3
 
-# Dados Sensíveis do Django
-project_manager/local_settings.py  # Arquivo de configurações locais
-.env
+# Arquivos de Configuração Local
+# CRÍTICO: Bloqueia o arquivo que contém a SECRET_KEY e credenciais do banco.
+project_manager/local_settings.py
 
-# MacOS / Windows / VS Code
-.DS_Store
-Thumbs.db
-.vscode/
+# Arquivos de Sistema / Logs
+*.log
+*.pot
+*.mo
+*.bak
+*~
+.DS_Store # Mac
+Thumbs.db # Windows
+
+# Arquivos de Mídia de Usuário (Se implementado)
+# media/
